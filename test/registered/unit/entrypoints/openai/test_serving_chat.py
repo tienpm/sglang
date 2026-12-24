@@ -4852,6 +4852,22 @@ class ServingChatTestCase(CustomTestCase):
         req = _user_request()
         self.assertFalse(self.chat._get_reasoning_from_request(req))
 
+    def test_fallback_explicit_thinking_respects_default_thinking_env(self):
+        self._setup_fallback("deepseek-v41")
+        req_default = _user_request()
+        req_enabled = _user_request(chat_template_kwargs={"thinking": True})
+        req_disabled = _user_request(chat_template_kwargs={"thinking": False})
+
+        with patch.dict("os.environ", {"SGLANG_DEFAULT_THINKING": "0"}):
+            self.assertFalse(self.chat._get_reasoning_from_request(req_default))
+            self.assertTrue(self.chat._get_reasoning_from_request(req_enabled))
+            self.assertFalse(self.chat._get_reasoning_from_request(req_disabled))
+
+        with patch.dict("os.environ", {"SGLANG_DEFAULT_THINKING": "1"}):
+            self.assertTrue(self.chat._get_reasoning_from_request(req_default))
+            self.assertTrue(self.chat._get_reasoning_from_request(req_enabled))
+            self.assertFalse(self.chat._get_reasoning_from_request(req_disabled))
+
     # --- poolside_v1 (Laguna-XS.2) regression tests ---
 
     def test_qwen4_serving_contracts(self):

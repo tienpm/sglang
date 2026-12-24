@@ -5504,10 +5504,12 @@ class OpenAIServingChat(OpenAIServingBase):
                 )
             if mode in ("explicit_thinking", "explicit_enable_thinking"):
                 toggle = mode.replace("explicit_", "")
-                return (
-                    request.chat_template_kwargs is not None
-                    and request.chat_template_kwargs.get(toggle) is True
+                default = (
+                    envs.SGLANG_DEFAULT_THINKING.get()
+                    if toggle == "thinking"
+                    else False
                 )
+                return bool((request.chat_template_kwargs or {}).get(toggle, default))
             logger.warning(
                 "Unknown reasoning_default mode '%s', defaulting to reasoning disabled",
                 mode,
